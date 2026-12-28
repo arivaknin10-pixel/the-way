@@ -39,7 +39,7 @@ dialog::backdrop{background:#17463acc}dialog form{display:grid;gap:14px}dialog l
 <div id="app" hidden><header><div><div class="row"><h1>הדרך של קורל</h1><a id="view" target="_blank" rel="noopener">מה היא רואה</a></div>
 <nav aria-label="לשוניות"><button data-t="now" aria-pressed="true">עכשיו</button><button data-t="steps" aria-pressed="false">צעדים</button><button data-t="verses" aria-pressed="false">פסוקים</button></nav></div></header>
 <main>
-<div id="now"><h2 id="tdT"></h2><div id="zer"></div><div id="td"></div><div id="old" hidden><h2>בימים הקודמים</h2><div id="log"></div></div><h2>מחכה לאישור שלך</h2><div id="drafts"></div><div id="metric"></div></div>
+<div id="now"><h2 id="tdT"></h2><div id="zer"></div><div id="td"></div><div id="old" hidden><h2>בימים הקודמים</h2><div id="log"></div></div><div id="wishes"></div><h2>מחכה לאישור שלך</h2><div id="drafts"></div><div id="metric"></div></div>
 <div id="steps" hidden><div class="row"><h2 style="margin:0">הצעדים שקורל רואה</h2><button class="go" id="add">להוסיף צעד</button></div><div id="live"></div></div>
 <div id="verses" hidden><div class="row"><h2 style="margin:0" id="vh"></h2><button class="link" id="all">לאשר את כל מה שנשאר</button></div><p class="meta">קורל רואה פסוק אחד ביום, רק ממה שאישרת. את המילים אפשר לשנות.</p><div id="vlist"></div></div>
 </main></div>
@@ -83,6 +83,7 @@ function render(){
  $('zer').replaceChildren(...(v.length?[zer(v.map(x=>({size:x.size,art:D.dreams.find(d=>d.id===x.dream_id)?.art})))]:[]));
  fill('td',td.map(x=>entry(x,true)),'עוד אין סימון היום. כשהיא תסמן V, יופיע כאן פרח עם מה שהיא כתבה.');
  $('old').hidden=!old.length;$('log').replaceChildren(...old.slice(0,40).map(x=>entry(x)));
+ $('wishes').replaceChildren(...(D.wishes.length?[el('h2','','קורל רוצה להתקדם כאן'),...D.wishes.map(w=>{const d=el('div','item new'),a=el('div','acts');a.append(btn('go','להוסיף לה צעד',async()=>{form(null);$('f').dream_id.value=w.dream_id}));d.append(el('h3','',dream(w.dream_id)),el('p','meta','ביקשה '+when(w.asked_at)+'. יורד מכאן כשיש צעד חדש בחלום הזה.'),a);return d})]:[]));
  fill('drafts',D.steps.filter(s=>s.status==='draft').map(s=>card(s,true)),'אין כרגע הצעות. אחרי שקורל תתקדם יגיעו חדשות.');
  const m=D.dreams.find(d=>d.metric_target);$('metric').replaceChildren();if(m){const i=el('input','num');i.type='number';i.min=0;i.value=m.metric_now;i.setAttribute('aria-label',m.metric_label);const r=el('div','acts');r.style.alignItems='center';
   r.append(i,el('span','',`מתוך ${m.metric_target}`),btn('go','לעדכן',async()=>{const n=parseInt(i.value,10);if(!(n>=0)){say('כתוב מספר, 0 או יותר.');return}await rpc('ari_metric',{p_dream:m.id,p_now:n});await load();say('השדה של קורל עודכן')}));$('metric').append(el('h2','',m.metric_label),r)}

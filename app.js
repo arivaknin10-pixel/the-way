@@ -35,7 +35,7 @@ function step(x){
   const send=el('button','send','לשמור');send.type='button';note.append(ask,eg,ta,feels,el('small','','ארי קורא את זה, כדי לדעת איך לעזור בצעד הבא.'),send,later);
   li.append(seg(left?36:60),stone,lab,el('span','of',dream.title));if(x.why)li.append(el('span','why',x.why));li.append(cheer,said,tell,note);
   box.onchange=async()=>{const on=box.checked;x.done=on;const show=()=>{li.classList.toggle('done',x.done);cheer.textContent=x.done?x.cheer:'';garden()};show();box.disabled=true;
-    try{await rpc('coral_check',{p_step:x.id,p_on:on})}catch{x.done=box.checked=!on;show();say('לא נשמר. בדקי את החיבור ונסי שוב.')}box.disabled=false;x.done_today=x.done;bouquet();if(x.done&&on&&!said.textContent)tell.onclick()};
+    try{await rpc('coral_check',{p_step:x.id,p_on:on})}catch{x.done=box.checked=!on;show();say('לא נשמר. בדקי את החיבור ונסי שוב.')}box.disabled=false;x.done_today=x.done;if(x.done===on)bump(x,on);bouquet();if(x.done&&on&&!said.textContent)tell.onclick()};
   const open=o=>{note.hidden=!o;tell.hidden=o};
   tell.onclick=()=>{ta.value=x.note;feel=x.feel;mark();open(true);ta.focus({preventScroll:true});note.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};later.onclick=()=>{open(false);tell.focus()};
   send.onclick=async()=>{const v=ta.value.trim();send.disabled=true;try{await rpc('coral_note',{p_step:x.id,p_body:v,p_feel:feel});x.note=v;x.feel=feel;told();bouquet();open(false);tell.focus()}
@@ -44,36 +44,55 @@ function step(x){
 function bouquet(){const l=data.steps.filter(s=>s.done&&s.done_today);$('did').hidden=!l.length;if(!l.length)return;
   $('didT').textContent=l.length===1?'פרח אחד בזר של היום':`${l.length} פרחים בזר של היום`;$('zer').replaceChildren(zer(l.map(s=>({size:s.size,art:data.dreams.find(d=>d.id===s.dream)?.art}))));
   $('didL').replaceChildren(...l.map(s=>{const li=el('li');li.append(el('b','',s.title));if(s.note)li.append(el('q','',s.note));if(s.feel)li.append(el('span','',FEEL[s.feel]));return li}))}
-function render(){n=0;const v=data.verse;$('verse').hidden=!v;
-  if(v){$('vb').textContent=v.body;$('vs').textContent=v.source;$('vw').textContent=v.words}
-  $('way').replaceChildren();
-  const main=data.steps.filter(s=>!s.tiny);
+function path(){$('way').replaceChildren();const main=data.steps.filter(s=>!s.tiny);
   if(!data.saturday)for(const h of ['day','week','month']){const l=main.filter(s=>s.horizon===h);if(!l.length)continue;
     const w=el('li','when');w.append(seg(48),el('h2','',WHEN[h]));$('way').append(w);l.forEach(s=>$('way').append(step(s)))}
-  $('rest').hidden=!data.saturday;$('none').hidden=data.saturday||main.length>0;
-  const tiny=data.steps.filter(s=>s.tiny);$('tiny').replaceChildren();if(tiny.length)$('tiny').append(step(tiny[new Date(data.today).getDate()%tiny.length]));
+  const tiny=data.steps.filter(s=>s.tiny);$('tiny').replaceChildren();if(tiny.length)$('tiny').append(step(tiny[new Date(data.today).getDate()%tiny.length]));bouquet()}
+function render(){const v=data.verse;$('verse').hidden=!v;
+  if(v){$('vb').textContent=v.body;$('vs').textContent=v.source;$('vw').textContent=v.words}
+  path();
   const m=data.dreams.find(d=>d.metric_target);$('field').hidden=!m;
   if(m){$('fh').textContent=m.metric_target+' '+m.metric_label;$('fp').textContent=(m.metric_now?`${Math.min(m.metric_now,m.metric_target)} כבר פרחו. `:'')+m.goal;
     $('buds').replaceChildren(...Array.from({length:Math.min(m.metric_target,200)},(_,i)=>el('i',i<m.metric_now?'on':'')));$('buds').setAttribute('aria-label',`${m.metric_now} מתוך ${m.metric_target}`)}
-  worlds();garden();bouquet();mode()}
+  gates();gallery();garden();mode();if(view==='room')room()}
 const arts={};
-async function art(name,img){try{arts[name]??=rpc('way_art',{p_name:name});const s=await arts[name];if(s&&s.startsWith('data:image/'))img.src=s}catch{delete arts[name]}}
-const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);art(e.target.dataset.art,e.target)}}),{rootMargin:'600px'});
-let drawn=false;
-function worlds(){if(!drawn){drawn=true;for(const d of data.dreams){const bg=document.querySelector(`#bg-${d.art||'none'}`),s=el('section',bg?'world':'later');s.dataset.id=d.id;
-    if(bg){s.style.color=bg.dataset.ink;s.style.setProperty('--m',bg.dataset.m);s.append(bg.content.cloneNode(true));const i=el('img');i.alt='';i.dataset.art=d.art;s.append(i);seen.observe(i)}
-    s.append(el('h2','',d.title),el('p','sub',d.sub));if(bg)s.append(el('p','next'));$('worlds').append(s)}}
-  for(const s of $('worlds').children){const x=data.steps.find(t=>t.dream===s.dataset.id&&!t.done&&!t.tiny),p=s.querySelector('.next');if(p){p.textContent=x?'הצעד הבא: '+x.title:'';p.hidden=!x}}}
-function mode(){document.body.classList.toggle('low',hard);['word','way','field'].forEach(i=>{if(i!=='field'||hard)$(i).hidden=hard});if(!hard)$('field').hidden=!data.dreams.some(d=>d.metric_target);
+async function art(name,imgs){try{arts[name]??=rpc('way_art',{p_name:name});const v=await arts[name];if(v&&v.startsWith('data:image/'))imgs.forEach(i=>i.src=v)}catch{delete arts[name]}}
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);art(e.target.dataset.art,[...e.target.querySelectorAll('img')])}}),{rootMargin:'500px'});
+let uid=0;
+function sky(a){const t=document.getElementById('bg-'+a);if(!t)return null;const f=t.content.cloneNode(true).querySelector('svg'),u='u'+(++uid);f.innerHTML=f.innerHTML.replace(/ id="([^"]+)"/g,' id="'+u+'$1"').replace(/url\(#/g,'url(#'+u).replace(/href="#/g,'href="#'+u);return f}
+function portrait(d,small){const w=el('div','portrait');w.dataset.art=d.art+(small?'-s':'');for(const c of ['gauze','full']){const i=el('img',c);i.alt='';w.append(i)}w.style.setProperty('--p',stage(d.blooms).p*112+'%');seen.observe(w);return w}
+const ink=d=>document.getElementById('bg-'+d.art)?.dataset.ink||'#17463a';
+const open=d=>data.steps.filter(x=>x.dream===d.id&&!x.tiny);
+function gates(){$('gates').replaceChildren(...data.dreams.filter(d=>d.art).map(d=>{const b=el('button','gate'),a=el('span','arch');b.type='button';a.append(sky(d.art),portrait(d,true));const left=open(d).filter(x=>!x.done).length;
+  b.append(a,el('b','',d.title),el('small','',left?(left===1?'צעד אחד מחכה':left+' צעדים מחכים'):d.blooms?stage(d.blooms).name:'לגלות'));b.onclick=()=>go('room',d.id);return b}))}
+function gallery(){const all=data.dreams.reduce((t,d)=>t+d.blooms,0);$('sum').textContent=all?(all===1?'צעד אחד כבר צבע את החלומות שלך':all+' צעדים כבר צבעו את החלומות שלך'):'כל צעד שלך צובע חלום';
+  $('worlds').replaceChildren(...data.dreams.map((d,i)=>{if(!d.art){const s=el('section','later');s.append(el('h2','',d.title),el('p','',d.sub));return s}
+    const s=el('button','band'+(i%2?' flip':''));s.type='button';s.dataset.a=d.art;s.style.color=ink(d);const t=el('span','txt');t.append(el('b','',d.title),el('span','stg',stage(d.blooms).name||'מחכה לצבע שלך'),meter(d.blooms,FLOWER[d.art]),el('span','nx',toNext(d.blooms)));s.append(sky(d.art),portrait(d),t);s.onclick=()=>go('room',d.id);return s}))}
+function room(){const d=data.dreams.find(x=>x.id===roomId);if(!d)return go('dreams');const st=stage(d.blooms),h=$('roomHead');h.style.color=ink(d);
+  h.replaceChildren(sky(d.art),portrait(d),el('h1','',d.title),el('p','sub',d.sub));
+  $('roomMeter').replaceChildren(el('h2','',st.name||'כאן מתחילים'),meter(d.blooms,FLOWER[d.art]),el('p','',toNext(d.blooms)),el('p','ari',st.words));
+  const l=data.saturday?[]:open(d);$('roomWay').replaceChildren();for(const k of ['day','week','month']){const g=l.filter(x=>x.horizon===k);if(!g.length)continue;const w=el('li','when');w.append(seg(48),el('h2','',WHEN[k]));$('roomWay').append(w);g.forEach(x=>$('roomWay').append(step(x)))}
+  $('roomNone').hidden=l.length>0;$('wish').hidden=!!PREVIEW||d.wished||data.saturday;$('wishT').textContent=data.saturday?'היום נחים. הצעדים יחכו לך במוצאי שבת.':d.wished?'אמרת לי שבא לך להתקדם כאן. אני מכין לך צעד.':'עוד אין כאן צעד פתוח. בא לך להתקדם בחלום הזה? תגידי לי, ואכין לך את הצעד הראשון.';
+  $('wish').onclick=async()=>{$('wish').disabled=true;try{await rpc('coral_wish',{p_dream:d.id});d.wished=true;room()}catch{say('לא נשלח. בדקי את החיבור ונסי שוב.')}$('wish').disabled=false};
+  const p=data.past.filter(x=>x.dream===d.id);$('past').hidden=!p.length;$('pastL').replaceChildren(...p.slice(0,20).map(x=>{const li=el('li');li.append(el('b','',x.title),el('span','',new Date(x.day+'T12:00').toLocaleDateString('he-IL',{day:'numeric',month:'long'})));if(x.note)li.append(el('q','',x.note));return li}))}
+// הצביעה מתעדכנת במקום, בלי לסגור לה את תיבת הכתיבה
+function bump(x,on){const d=data.dreams.find(y=>y.id===x.dream);if(!d)return;const was=stage(d.blooms).i;d.blooms=Math.max(0,d.blooms+(on?1:-1));const st=stage(d.blooms);gates();gallery();
+  if(view==='room'&&roomId===d.id){$('roomHead').querySelector('.portrait').style.setProperty('--p',st.p*112+'%');$('roomMeter').replaceChildren(el('h2','',st.name||'כאן מתחילים'),meter(d.blooms,FLOWER[d.art]),el('p','',toNext(d.blooms)),el('p','ari',st.words))}
+  if(on&&st.i>was)say(`"${d.title}" הגיע לשלב חדש: ${st.name}. ${st.words}`)}
+let view='today',roomId=null;
+function show(v,id){view=v;roomId=id||null;$('today').hidden=v!=='today';$('dreams').hidden=v!=='dreams';$('room').hidden=v!=='room';$('tT').setAttribute('aria-pressed',v==='today');$('tD').setAttribute('aria-pressed',v!=='today');
+  if(v==='today')path();if(v==='room')room();scrollTo(0,0)}
+function go(v,id){history.pushState({v,id},'');show(v,id)}
+addEventListener('popstate',e=>show(e.state?.v||'today',e.state?.id));
+function mode(){document.body.classList.toggle('low',hard);['word','gatesW','way','field'].forEach(i=>{if(i!=='field'||hard)$(i).hidden=hard});if(!hard)$('field').hidden=!data.dreams.some(d=>d.metric_target);
   if(hard){$('none').hidden=$('rest').hidden=true}else{$('rest').hidden=!data.saturday;$('none').hidden=data.saturday||data.steps.some(s=>!s.tiny)}
   $('easy').hidden=!hard;$('hi').replaceChildren(...(hard?['אני איתך,',el('br'),'בייב']:[data.saturday?'שבת שלום,':hello(),el('br'),'בייב']))}
 const hello=()=>{const h=new Date().getHours();return h<5||h>=18?'ערב טוב,':h<12?'בוקר טוב,':'היי,'};
 // היום הקשה נשאר רק בטלפון שלה. לא נשלח לשום מקום.
 $('hard').onclick=()=>{hard=true;store.set('way-hard',data.today);mode();scrollTo(0,0);$('easy').focus({preventScroll:true})};
 $('back').onclick=()=>{hard=false;store.set('way-hard','');mode();scrollTo(0,0);$('hard').focus({preventScroll:true})};
-function tab(d){$('today').hidden=d;$('dreams').hidden=!d;$('tT').setAttribute('aria-pressed',!d);$('tD').setAttribute('aria-pressed',d);scrollTo(0,0)}
-$('tT').onclick=()=>tab(false);$('tD').onclick=()=>tab(true);
-async function load(first){try{data=await rpc('coral_home');hard=store.get('way-hard')===data.today;$('gate').hidden=true;$('app').hidden=false;render();if(first)art('garden',$('hero'))}
+$('tT').onclick=()=>go('today');$('tD').onclick=()=>go('dreams');$('all').onclick=()=>go('dreams');
+async function load(first){try{data=await rpc('coral_home');hard=store.get('way-hard')===data.today;$('gate').hidden=true;$('app').hidden=false;render();if(first)art('garden',[$('hero')])}
   catch(e){if(first||e.denied){$('gate').hidden=false;$('app').hidden=true;$('gateT').textContent=e.denied?'הקישור הזה לא נפתח':'אין חיבור כרגע';$('gateP').textContent=e.denied?'פתחי את הקישור המלא שארי שלח לך.':'בדקי את האינטרנט ונסי שוב.';$('retry').hidden=e.denied}}}
 $('retry').onclick=()=>load(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&![...document.querySelectorAll('.note')].some(x=>!x.hidden))load()});
