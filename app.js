@@ -63,22 +63,23 @@ function sky(a){const t=document.getElementById('bg-'+a);if(!t)return null;const
 function portrait(d,small){const w=el('div','portrait');w.dataset.art=d.art+(small?'-s':'');for(const c of ['gauze','full']){const i=el('img',c);i.alt='';w.append(i)}w.style.setProperty('--p',stage(d.blooms).p*112+'%');seen.observe(w);return w}
 const ink=d=>document.getElementById('bg-'+d.art)?.dataset.ink||'#17463a';
 const open=d=>data.steps.filter(x=>x.dream===d.id&&!x.tiny);
-function gates(){$('gates').replaceChildren(...data.dreams.filter(d=>d.art).map(d=>{const b=el('button','gate'),a=el('span','arch');b.type='button';a.append(sky(d.art),portrait(d,true));const left=open(d).filter(x=>!x.done).length;
-  b.append(a,el('b','',d.title),el('small','',left?(left===1?'צעד אחד מחכה':left+' צעדים מחכים'):d.blooms?stage(d.blooms).name:'לגלות'));b.onclick=()=>go('room',d.id);return b}))}
+function gates(){$('gates').replaceChildren(...data.dreams.filter(d=>d.art).map(d=>{const b=el('button','gate'),a=el('span','arch');b.type='button';a.append(sky(d.art),portrait(d,true),drop(d.blooms,d.art));const left=open(d).filter(x=>!x.done).length;
+  b.append(a,el('b','',d.title),el('small','',left?(left===1?'צעד אחד מחכה':left+' צעדים מחכים'):status(d.blooms)));b.onclick=()=>go('room',d.id);return b}))}
 function gallery(){const all=data.dreams.reduce((t,d)=>t+d.blooms,0);$('sum').textContent=all?(all===1?'צעד אחד כבר צבע את החלומות שלך':all+' צעדים כבר צבעו את החלומות שלך'):'כל צעד שלך צובע חלום';
   $('worlds').replaceChildren(...data.dreams.map((d,i)=>{if(!d.art){const s=el('section','later');s.append(el('h2','',d.title),el('p','',d.sub));return s}
-    const s=el('button','band'+(i%2?' flip':''));s.type='button';s.dataset.a=d.art;s.style.color=ink(d);const t=el('span','txt');t.append(el('b','',d.title),el('span','stg',stage(d.blooms).name||'מחכה לצבע שלך'),meter(d.blooms,FLOWER[d.art]),el('span','nx',toNext(d.blooms)));s.append(sky(d.art),portrait(d),t);s.onclick=()=>go('room',d.id);return s}))}
-function room(){const d=data.dreams.find(x=>x.id===roomId);if(!d)return go('dreams');const st=stage(d.blooms),h=$('roomHead');h.style.color=ink(d);
+    const s=el('button','band'+(i%2?' flip':''));s.type='button';s.dataset.a=d.art;s.style.color=ink(d);const t=el('span','txt');t.append(el('b','',d.title),el('span','stg',status(d.blooms)),paint(d.blooms,d.art),meter(d.blooms,FLOWER[d.art]),el('span','nx',toNext(d.blooms)));s.append(sky(d.art),portrait(d),t);s.onclick=()=>go('room',d.id);return s}))}
+function roomStatus(d,from){const st=stage(d.blooms);$('roomMeter').replaceChildren(el('h2','',status(d.blooms)),paint(d.blooms,d.art,from),meter(d.blooms,FLOWER[d.art]),el('p','',toNext(d.blooms)),el('p','ari',st.words))}
+function room(){const d=data.dreams.find(x=>x.id===roomId);if(!d)return go('dreams');const h=$('roomHead');h.style.color=ink(d);
   h.replaceChildren(sky(d.art),portrait(d),el('h1','',d.title),el('p','sub',d.sub));
-  $('roomMeter').replaceChildren(el('h2','',st.name||'כאן מתחילים'),meter(d.blooms,FLOWER[d.art]),el('p','',toNext(d.blooms)),el('p','ari',st.words));
+  roomStatus(d);
   const l=data.saturday?[]:open(d);$('roomWay').replaceChildren();for(const k of ['day','week','month']){const g=l.filter(x=>x.horizon===k);if(!g.length)continue;const w=el('li','when');w.append(seg(48),el('h2','',WHEN[k]));$('roomWay').append(w);g.forEach(x=>$('roomWay').append(step(x)))}
   $('roomNone').hidden=l.length>0;$('wish').hidden=!!PREVIEW||d.wished||data.saturday;$('wishT').textContent=data.saturday?'היום נחים. הצעדים יחכו לך במוצאי שבת.':d.wished?'אמרת לי שבא לך להתקדם כאן. אני מכין לך צעד.':'עוד אין כאן צעד פתוח. בא לך להתקדם בחלום הזה? תגידי לי, ואכין לך את הצעד הראשון.';
   $('wish').onclick=async()=>{$('wish').disabled=true;try{await rpc('coral_wish',{p_dream:d.id});d.wished=true;room()}catch{say('לא נשלח. בדקי את החיבור ונסי שוב.')}$('wish').disabled=false};
   const p=data.past.filter(x=>x.dream===d.id);$('past').hidden=!p.length;$('pastL').replaceChildren(...p.slice(0,20).map(x=>{const li=el('li');li.append(el('b','',x.title),el('span','',new Date(x.day+'T12:00').toLocaleDateString('he-IL',{day:'numeric',month:'long'})));if(x.note)li.append(el('q','',x.note));return li}))}
 // הצביעה מתעדכנת במקום, בלי לסגור לה את תיבת הכתיבה
-function bump(x,on){const d=data.dreams.find(y=>y.id===x.dream);if(!d)return;const was=stage(d.blooms).i;d.blooms=Math.max(0,d.blooms+(on?1:-1));const st=stage(d.blooms);gates();gallery();
-  if(view==='room'&&roomId===d.id){$('roomHead').querySelector('.portrait').style.setProperty('--p',st.p*112+'%');$('roomMeter').replaceChildren(el('h2','',st.name||'כאן מתחילים'),meter(d.blooms,FLOWER[d.art]),el('p','',toNext(d.blooms)),el('p','ari',st.words))}
-  if(on&&st.i>was)say(`"${d.title}" הגיע לשלב חדש: ${st.name}. ${st.words}`)}
+function bump(x,on){const d=data.dreams.find(y=>y.id===x.dream);if(!d)return;const was=stage(d.blooms);d.blooms=Math.max(0,d.blooms+(on?1:-1));const st=stage(d.blooms);gates();gallery();
+  if(view==='room'&&roomId===d.id){$('roomHead').querySelector('.portrait').style.setProperty('--p',st.p*112+'%');roomStatus(d,was.p)}
+  if(on&&st.i>was.i)say(`"${d.title}" הגיע לשלב חדש: ${st.name}. ${st.words}`)}
 let view='today',roomId=null;
 function show(v,id){view=v;roomId=id||null;$('today').hidden=v!=='today';$('dreams').hidden=v!=='dreams';$('room').hidden=v!=='room';$('tT').setAttribute('aria-pressed',v==='today');$('tD').setAttribute('aria-pressed',v!=='today');
   if(v==='today')path();if(v==='room')room();scrollTo(0,0)}
@@ -95,7 +96,9 @@ $('tT').onclick=()=>go('today');$('tD').onclick=()=>go('dreams');$('all').onclic
 async function load(first){try{data=await rpc('coral_home');hard=store.get('way-hard')===data.today;$('gate').hidden=true;$('app').hidden=false;render();if(first)art('garden',[$('hero')])}
   catch(e){if(first||e.denied){$('gate').hidden=false;$('app').hidden=true;$('gateT').textContent=e.denied?'הקישור הזה לא נפתח':'אין חיבור כרגע';$('gateP').textContent=e.denied?'פתחי את הקישור המלא שארי שלח לך.':'בדקי את האינטרנט ונסי שוב.';$('retry').hidden=e.denied}}}
 $('retry').onclick=()=>load(true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&![...document.querySelectorAll('.note')].some(x=>!x.hidden))load()});
+const writing=()=>[...document.querySelectorAll('.note')].some(x=>!x.hidden),mine=document.querySelector('script[src^="app.js"]')?.getAttribute('src');
+async function fresh(){try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),v=t.match(/app\.js\?[0-9a-f]+/)?.[0];if(v&&mine&&v!==mine&&!writing()&&store.get('way-ver')!==v){store.set('way-ver',v);location.reload();return true}}catch{}return false}
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!data||writing())return;if(!await fresh()&&!writing())load()});
 if(!IOS&&!PREVIEW){const l=el('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
 if(PREVIEW)say('תצוגה בלבד: ככה היא רואה את זה.');
 if(KEY)load(true);else{$('gate').hidden=false}
