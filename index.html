@@ -76,7 +76,6 @@ body.low{background:#cfd5e6}
 #way>li:last-child{padding-bottom:44px}
 .why{font-size:16px;color:#2f5b4b}
 .quiet{padding:26px 24px 60px}.quiet .ari{font-size:29px}
-.buds i.on::after{width:15px;height:15px;margin-left:-7px;background:var(--pollen);border:3px solid var(--coral);border-radius:50%}
 #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:calc(104px + env(safe-area-inset-bottom));padding:30px 14px env(safe-area-inset-bottom);display:grid;grid-template-columns:1fr 1fr;z-index:5;pointer-events:none}
 nav>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -88,12 +87,9 @@ nav button[aria-pressed=true] svg{transform:translateY(-6px) scale(1.22)}nav but
 nav button:focus-visible{outline-color:#fff;outline-offset:-6px;border-radius:24px}
 .low nav .ridge{fill:#7d88b5}
 #msg{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 32px));background:#5a1636;color:#fff;padding:12px 18px;border-radius:20px 20px 6px 20px;z-index:6}
-@property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
-.portrait{position:relative;aspect-ratio:2/3;transition:--p 1.6s cubic-bezier(.3,0,.2,1)}
+.portrait{position:relative;aspect-ratio:2/3}
 .portrait img{position:absolute;inset:0;width:100%;height:100%}.portrait img:not([src]),.coral:not([src]){visibility:hidden}
-.gauze{opacity:.5;filter:saturate(.55) brightness(1.18)}
 .band[data-a=sky]>svg circle,.band[data-a=sea]>svg circle{opacity:.22}
-.full{-webkit-mask-image:linear-gradient(to top,#000 calc(var(--p) - 12%),transparent var(--p));mask-image:linear-gradient(to top,#000 calc(var(--p) - 12%),transparent var(--p))}
 .gatesW{padding:34px 0 8px}.gatesW h2{margin:0;padding:0 24px;font-size:30px;line-height:1.1}
 .gates{display:flex;gap:14px;overflow-x:auto;padding:16px 24px 10px;scroll-snap-type:x proximity;scroll-padding:24px;scrollbar-width:none}.gates::-webkit-scrollbar{display:none}
 .gate{flex:0 0 112px;scroll-snap-align:start;background:none;border:0;padding:0;display:grid;align-content:start;gap:1px;text-align:right}
@@ -107,16 +103,20 @@ nav button:focus-visible{outline-color:#fff;outline-offset:-6px;border-radius:24
 .band .portrait{flex:0 0 46%;margin-bottom:8px}
 .band .txt{position:relative;flex:1;min-width:0;align-self:center;display:grid;gap:4px;padding:18px 16px}
 .band .txt b{font:700 32px/1.02 "Bona Nova",serif}.stg{font-weight:700;font-size:19px}.nx{font-size:16px;line-height:1.3}
-.meter{display:block;width:100%;max-width:300px;overflow:visible}
 .roomHead{position:relative;height:720px;overflow:hidden}.roomHead h1{position:absolute;top:28px;right:24px;left:16px;margin:0;font-size:min(43px,11vw);line-height:1}.roomHead .sub{position:absolute;top:80px;right:24px;margin:0;font-weight:600}
 .roomHead .portrait{position:absolute;bottom:22px;left:50%;width:350px;margin-left:-175px}
-.roomMeter{padding:24px 24px 6px}.roomMeter h2{margin:0;font-size:38px;line-height:1.1}.roomMeter p{margin:4px 0}
+.roomMeter{padding:24px 24px 0}.roomMeter h2{margin:0;font-size:30px;line-height:1.15}.roomMeter p{margin:4px 0}
+.lab{margin:0;font-weight:600;font-size:17px;color:#2f5b4b}
+.bar{display:flex;gap:4px;height:14px;width:100%;margin:8px 0 4px}.bar i{flex:1;background:#fff;border:1.5px solid #17463a;position:relative;overflow:hidden}.bar i:first-child{border-radius:0 8px 8px 0}.bar i:last-child{border-radius:8px 0 0 8px}.bar i:only-child{border-radius:8px}.bar i::after{content:"";position:absolute;inset:0 0 0 auto;width:var(--f);background:#d9434f;transition:width .8s}
+.st{list-style:none;margin:18px 0 0;padding:0}.st li{position:relative;display:grid;justify-items:start;padding:0 38px 18px 0}.st li::before{content:"";position:absolute;right:4px;top:5px;width:16px;height:16px;border-radius:50%;border:2.5px solid #17463a;background:#dcefe6;z-index:1}.st li::after{content:"";position:absolute;right:12.5px;top:20px;bottom:-6px;width:2.5px;background:#8fc0ab}.st li:last-child::after{display:none}
+.st b{font-size:20px;line-height:1.3}.st span{font-size:17px;color:#2f5b4b}.st .now::before{background:#d9434f}.st .ok::before{background:#17463a}
+.goalf{display:grid;gap:8px;justify-items:start;padding:14px 24px 26px}.goalf h2,.week h2,.rep1 h2{margin:0;font-size:30px;line-height:1.15}.goalf .ask{margin-top:14px}.keep{width:100%;min-height:84px;font:inherit;color:inherit;background:#f6fcf9;border:0;border-bottom:3px solid #4d7a67;border-radius:4px 16px 0 0;padding:10px 12px;resize:vertical}
+.goalf q,.week q{quotes:none;font-family:"Gveret Levin",cursive;font-size:24px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.week{background:#a9d0c0;padding:28px 24px 34px;display:grid;gap:8px;justify-items:start}.week>div{display:grid;gap:8px;justify-items:start;width:100%}.week ul,.rep1 ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:18px}.week li,.rep1 li{display:grid;gap:2px}.week span,.week small{color:#23493c;font-size:16px}
+.rep1{padding:26px 24px 0}.rep1 p{margin:0;overflow-wrap:anywhere}.rep1 span{font-size:16px;color:#2f5b4b}.rep{margin:4px 0;overflow-wrap:anywhere}
 .past{padding:10px 24px 40px}.past h2{margin:0 0 12px;font-size:30px}.past ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}.past li{display:grid}.past span{font-size:16px;color:#3c6656}.past q{quotes:none;font-family:"Gveret Levin",cursive;font-size:22px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
 .back{margin:0 24px 30px}
-.paint{display:block;width:100%;max-width:230px;overflow:visible;margin:-6px 0 2px}.roomMeter .paint{max-width:300px;margin-top:0}
-.mv{transform:translateX(var(--x));transition:transform 1.4s cubic-bezier(.3,0,.2,1)}
 .band[data-a=sky] .txt{padding-top:74px}
-.drop{position:absolute;top:auto;bottom:8px;right:6px;width:27px;height:36px}
 .later{background:var(--leaf);color:#fff;padding:44px 24px 56px}.later h2{margin:0;font-size:36px}.later p{margin:6px 0 0}
 .ask{font:700 23px/1.25 "Bona Nova",serif}.eg{margin:0;font-size:16px;line-height:1.4;color:#3c6656}
 .feels{display:flex;flex-wrap:wrap;gap:8px}.feels button{background:#f6fcf9;border:2px solid var(--moss);border-radius:20px 20px 6px 20px;min-height:44px;padding:6px 14px;font-size:16px}
@@ -159,13 +159,14 @@ nav button:focus-visible{outline-color:#fff;outline-offset:-6px;border-radius:24
 <section class="easy" id="easy" hidden tabindex="-1"><p class="ari">בייב, היום מספיק צעד אחד קטן. ואם גם הוא יותר מדי, תנוחי. הדרך מחכה לך, ואני איתך.<span class="sign">ארי</span></p><ul class="way" id="tiny"></ul><button class="hard" id="back">להחזיר את כל הצעדים</button></section>
 <section class="quiet" id="rest" hidden><p class="ari">היום נחים. הצעדים יחכו לך במוצאי שבת.</p></section>
 <section class="quiet" id="none" hidden><p class="ari">אין צעדים פתוחים. תנשמי רגע, אני מכין לך את הבא.</p></section>
+<section class="rep1" id="rep" hidden><h2>ארי כתב לך</h2><ul id="repL"></ul></section>
 <section class="gatesW" id="gatesW"><h2>לאיזה חלום הולכים היום?</h2><div class="gates" id="gates"></div></section>
 <ol class="way" id="way" aria-label="הצעדים שלי"></ol>
-<section class="did" id="did" hidden aria-live="polite"><h2 id="didT"></h2><div id="zer"></div><ul id="didL"></ul></section>
-<section class="field" id="field" hidden><h2 id="fh"></h2><p id="fp"></p><div class="buds" id="buds" role="img"></div></section>
+<section class="did" id="did" hidden aria-live="polite"><h2>מה עשית היום</h2><div id="zer"></div><ul id="didL"></ul></section>
+<section class="week" id="week" hidden><p class="lab">שאלה אחת לשבוע</p><h2 id="weekQ"></h2><q id="weekA" hidden></q><button class="tell" id="weekE" hidden>לשנות</button><div id="weekF"><textarea class="keep" id="weekT" maxlength="2000" aria-labelledby="weekQ"></textarea><small>ארי קורא גם את זה.</small><button class="send" id="weekS">לשמור</button></div></section>
 </main></div>
-<main id="dreams" hidden><header class="dh"><h1>החלומות שלי</h1><p id="sum"></p></header><div id="worlds"></div></main>
-<main id="room" hidden><header class="roomHead" id="roomHead"></header><section class="roomMeter" id="roomMeter" aria-live="polite"></section>
+<main id="dreams" hidden><header class="dh"><h1>החלומות שלי</h1><p id="sum"></p></header><div id="worlds"></div><section class="week" id="mir" hidden><h2>מה השתנה בי</h2><ul id="mirL"></ul></section></main>
+<main id="room" hidden><header class="roomHead" id="roomHead"></header><section class="roomMeter" id="roomMeter" aria-live="polite"></section><section class="goalf" id="roomGoal"></section>
 <ol class="way" id="roomWay" aria-label="הצעדים בחלום הזה"></ol>
 <section class="quiet" id="roomNone" hidden><p class="ari" id="wishT"></p><button class="send" id="wish">בא לי להתקדם כאן</button></section>
 <section class="past" id="past" hidden><h2>מה כבר פרח כאן</h2><ul id="pastL"></ul></section><button class="hard back" id="all">לכל החלומות</button></main>
@@ -180,4 +181,4 @@ nav button:focus-visible{outline-color:#fff;outline-offset:-6px;border-radius:24
 <template id="bg-studio" data-ink="#523309" data-m="0.8"><svg viewBox="0 0 390 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffd06b"/></linearGradient></defs><rect width="390" height="760" fill="url(#g5)"/><rect x="24" y="190" width="84" height="104" fill="#fff8e6" stroke="#b9853f" stroke-width="6"/><circle cx="66" cy="236.8" r="18.48" fill="#e4626c"/><path d="M66 252.4V281.52" stroke="#4d7a67" stroke-width="4"/><rect x="282" y="170" width="86" height="110" fill="#fff8e6" stroke="#b9853f" stroke-width="6"/><circle cx="325" cy="219.5" r="18.92" fill="#6a7fc4"/><path d="M325 236V266.8" stroke="#4d7a67" stroke-width="4"/><path d="M0 660H390V760H0Z" fill="#c98948"/><path d="M0 660H390M0 706H390M70 660 40 706M210 660V706M330 660 350 706M130 706 110 760M280 706 296 760" stroke="#a96c31" stroke-width="2"/><path d="M0 646H390V660H0Z" fill="#fff3cf"/></svg></template>
 <template id="bg-challah" data-ink="#ffe9c4" data-m="0.8"><svg viewBox="0 0 390 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1a33"/><stop offset="0.6" stop-color="#8c3440"/><stop offset="1" stop-color="#c9643f"/></linearGradient><radialGradient id="c6"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><rect width="390" height="760" fill="url(#g6)"/><path d="M34 420V250a62 62 0 0 1 124 0V420Z" fill="#2b2f63" stroke="#e8a862" stroke-width="6"/><path d="M96 190V420M34 320H158" stroke="#e8a862" stroke-width="4"/><g fill="#fff4d6"><circle cx="62" cy="256" r="2"/><circle cx="78" cy="290" r="1.6"/><circle cx="120" cy="238" r="2.2"/><circle cx="136" cy="286" r="1.6"/></g><circle cx="262" cy="455" r="180" fill="url(#c6)"/><path d="M0 676H390V760H0Z" fill="#6e2a32"/></svg></template>
 <template id="bg-movement" data-ink="#7a2230" data-m="0.85"><svg viewBox="0 0 390 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="0.6" stop-color="#ffb9a6"/><stop offset="1" stop-color="#f59a94"/></linearGradient></defs><rect width="390" height="760" fill="url(#g7)"/><circle cx="195" cy="420" r="172" fill="#fff0bf"/><path d="M0 560C60 520 130 546 195 548S330 510 390 544V760H0Z" fill="#9cc7a6"/><path d="M0 640C110 606 270 628 390 612V760H0Z" fill="#7bb08e"/></svg></template>
-<script src="zer.js?0dd6d81e"></script><script src="dreams.js?0dd6d81e"></script><script src="app.js?0dd6d81e"></script></body></html>
+<script src="zer.js?2b51f38f"></script><script src="dreams.js?2b51f38f"></script><script src="app.js?2b51f38f"></script></body></html>
