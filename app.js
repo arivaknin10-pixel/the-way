@@ -151,7 +151,7 @@ function room(){const d=dream(roomId);if(!d)return go('dreams');const w=where(d)
 function ari(){const L=[el('h1','','מארי')],w=data.week;if(data.voice)L.push(playBtn(data.voice,'ארי הקליט לך'));
   const [l0,...ls]=data.letters;if(l0)L.push(el('article','letter',ico('ari'),el('h2','',l0.title||'מכתב בשבילך'),el('p','',l0.body),el('b','','ארי')));if(ls.length)L.push(...ls.map(l=>el('details','old',el('summary','',l.title||'מכתב',el('small','',heDay(l.at.slice(0,10),{day:'numeric',month:'long'}))),el('p','',l.body))));
   if(data.replies.length)L.push(el('h2','h','ארי ענה לך'),el('ul','past',data.replies.slice(0,5).map(r=>el('li','',el('small','',r.title),el('p','words',r.reply)))));
-  if(!l0&&!data.replies.length&&!data.voice)L.push(el('p','','כאן יחכו לך מכתבים, הקלטות ותשובות מארי.'));
+  if(!l0)L.push(el('article','letter',ico('ari'),el('h2','','בייב, את בפנים'),el('p','','הצעד הראשון שלך מחכה, ואני איתך.'),el('b','','ארי')));
   if(!data.saturday){const t=el('textarea','keep');t.id='weekT';t.maxLength=2000;t.value=t.dataset.was=w.answer;const lab=el('label','f',w.question,t);L.push(el('section','week',el('small','','שאלה אחת לשבוע'),lab,btn('לשמור',async()=>{const v=t.value.trim();if(!v&&!w.answer){t.focus();return}await rpc('coral_reflect',{p_body:v});t.dataset.was=t.value;await reload();say(v?'נשמר. תוכלי לקרוא את זה גם בעוד חודש.':'נמחק.')},'btn full'),el('small','c','ארי קורא גם את זה.')))}
   if(data.mirror.length)L.push(el('h2','h','מה השתנה בי'),el('ul','past',data.mirror.map(r=>el('li','',el('small','',heDay(r.week,{day:'numeric',month:'long'})+'. '+r.question),el('p','mine',r.body)))));
   L.push(notif());$('v-ari').replaceChildren(el('div','in',L))}
@@ -168,7 +168,7 @@ const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-')
 async function sendSub(s,m){await rpc('coral_push',{p:{endpoint:s.endpoint,p256dh:b64u(s.getKey('p256dh')),auth:b64u(s.getKey('auth')),minute:m}});store.set('way-min',m)}
 async function pushOn(m){if(await Notification.requestPermission()!=='granted'){store.set('way-ask','1');draw();say('ההתראות לא הופעלו. אפשר להפעיל אחר כך במסך "מארי".');return}
   try{await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready;const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:data.push_key});await sendSub(s,m);pushed=s}catch(e){console.error(e);say('ההתראה לא הופעלה. נסי שוב בעוד רגע.');return}
-  draw();say('הופעל. הודעה ראשונה בדרך אלייך.');fetch(BASE+'functions/v1/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'welcome',p_key:KEY})}).catch(()=>{})}
+  draw();say('הופעל. ההודעה הראשונה מחכה לך גם במסך "מארי".');fetch(BASE+'functions/v1/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'welcome',p_key:KEY})}).catch(()=>{})}
 
 // ציור המסך, בלי לאבד מה שכתבה באמצע
 const VIEWS={today,cal,dreams:dreamsView,room,ari};
