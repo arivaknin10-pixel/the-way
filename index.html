@@ -53,10 +53,12 @@ input:not([type=checkbox]),textarea{width:100%;border:1px solid #9db6ba;border-r
 #pv{background:var(--ink);color:#fff;text-align:center;padding:8px;font-weight:600}#gate{padding:26vh 24px;display:grid;gap:12px}#gateF{display:grid;gap:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #sheet #msg{bottom:auto;top:calc(14px + env(safe-area-inset-top))}
+#wait{text-align:center;padding-top:40vh;color:var(--soft);animation:late 1s}@keyframes late{0%,70%{opacity:0}}#gate:not([hidden])~#wait,#wait:has(~#app:not([hidden])){display:none}
 </style></head><body>
 <section id="gate" hidden><h1 id="gateT">כאן מתחילה הדרך</h1><p id="gateP">הדביקי כאן את הקישור המלא שארי שלח לך.</p><form id="gateF"><input id="gateI" type="text" aria-label="הקישור מארי" autocomplete="off"><button class="btn">להיכנס</button></form><button class="btn" id="retry" hidden>לנסות שוב</button></section>
+<p id="wait" role="status">רגע, נטען...</p>
 <div id="app" hidden><p id="pv" hidden>תצוגה בלבד: ככה היא רואה את זה.</p>
 <main><div class="view" id="v-today" hidden></div><div class="view" id="v-cal" hidden></div><div class="view" id="v-dreams" hidden></div><div class="view" id="v-room" hidden></div><div class="view" id="v-ari" hidden></div></main>
 <nav aria-label="מעבר בין מסכים"><button data-v="today">היום</button><button data-v="cal">יומן</button><button id="plus" aria-label="להוסיף"><i>+</i></button><button data-v="dreams">חלומות</button><button data-v="ari">מארי</button></nav></div>
 <dialog id="sheet" aria-labelledby="shT"></dialog><div id="msg" role="status" hidden></div>
-<script src="icons.js?66fa5103"></script><script src="dreams.js?66fa5103"></script><script src="app.js?66fa5103"></script></body></html>
+<script src="icons.js?37afda7c"></script><script src="dreams.js?37afda7c"></script><script src="app.js?37afda7c"></script></body></html>
