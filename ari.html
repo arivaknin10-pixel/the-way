@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הדרך · ניהול</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Bona+Nova:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--leaf:#17463a;--mist:#dcefe6;--coral:#c23340;--pollen:#f7c04a;--ink:#17362e;--soft:#3c6656}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 18px/1.5 Assistant,Arial,sans-serif}
+h1,h2,h3{font-family:"Bona Nova",serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+header{background:var(--leaf);color:#fff;padding:22px 20px 0}header>div,main{max-width:760px;margin:auto}
+h1{font-size:34px}.row{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header a{color:#fff;text-underline-offset:4px;padding:10px 0}
+nav{display:flex;gap:22px;margin-top:14px}
+nav button{background:none;border:0;border-bottom:5px solid transparent;color:#cfe6db;min-height:48px;padding:6px 0;font-weight:600}
+nav button[aria-pressed=true]{color:#fff;border-color:var(--pollen)}
+main{padding:26px 20px 90px}h2{font-size:28px;margin:34px 0 10px}main>div>h2:first-child{margin-top:0}
+.item{padding:14px 0;border-bottom:1px solid #a9d0c0}.item h3{font:700 19px/1.35 Assistant,sans-serif}
+.meta{color:var(--soft);font-size:16px;margin:0}.said{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:4px 18px 18px 18px;padding:10px 14px}
+.new h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--coral);margin-inline-end:8px}
+.acts{display:flex;gap:4px 20px;flex-wrap:wrap}.link{background:none;border:0;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.go{background:var(--leaf);color:#fff;border:0;border-radius:22px 6px 22px 22px;min-height:48px;padding:10px 22px;font-weight:700}
+.go:disabled{opacity:.5}
+.draft{background:#fff3cf;padding:14px 16px;border:0;border-radius:6px 20px 20px 20px;margin-bottom:12px}
+.empty{color:var(--soft)}.v{font:700 24px/1.4 "Bona Nova",serif;margin:0}
+.item textarea,dialog input:not([type=checkbox]),dialog select,dialog textarea,.num{width:100%;background:#fff;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;min-height:48px}
+textarea{resize:vertical;min-height:80px}.num{width:110px}
+dialog{border:0;border-radius:8px 28px 28px 28px;width:min(560px,calc(100% - 24px));padding:24px;color:var(--ink);max-height:92vh}
+dialog::backdrop{background:#17463acc}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-weight:600}dialog small{font-weight:400;color:var(--soft)}
+.chk{display:flex!important;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--leaf)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zer{display:block;width:min(260px,76%);margin:0 auto}.feel{display:inline-block;margin:2px 0 4px;font-weight:600}.stuck{background:var(--coral);color:#fff;border-radius:16px 16px 4px 16px;padding:5px 14px}
+#ctx{margin:0;background:var(--mist);border-radius:4px 18px 18px 18px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#5a1636;color:#fff;padding:12px 18px;border-radius:16px;width:max-content;max-width:calc(100% - 32px);z-index:9}
+#gate{padding:30vh 24px;text-align:center}
+</style></head><body>
+<section id="gate" hidden><h1 id="gT">המסך הזה נעול</h1><p id="gP">הוא נפתח רק מהקישור האישי שלך.</p></section>
+<div id="app" hidden><header><div><div class="row"><h1>הדרך של קורל</h1><a id="view" target="_blank" rel="noopener">מה היא רואה</a></div>
+<nav aria-label="לשוניות"><button data-t="now" aria-pressed="true">עכשיו</button><button data-t="steps" aria-pressed="false">צעדים</button><button data-t="verses" aria-pressed="false">פסוקים</button></nav></div></header>
+<main>
+<div id="now"><h2 id="tdT"></h2><div id="zer"></div><div id="td"></div><div id="old" hidden><h2>בימים הקודמים</h2><div id="log"></div></div><h2>מחכה לאישור שלך</h2><div id="drafts"></div><div id="metric"></div></div>
+<div id="steps" hidden><div class="row"><h2 style="margin:0">הצעדים שקורל רואה</h2><button class="go" id="add">להוסיף צעד</button></div><div id="live"></div></div>
+<div id="verses" hidden><div class="row"><h2 style="margin:0" id="vh"></h2><button class="link" id="all">לאשר את כל מה שנשאר</button></div><p class="meta">קורל רואה פסוק אחד ביום, רק ממה שאישרת. את המילים אפשר לשנות.</p><div id="vlist"></div></div>
+</main></div>
+<dialog id="dlg" aria-labelledby="dT"><form id="f" method="dialog"><h2 id="dT" style="margin:0"></h2><p id="ctx" hidden></p>
+<label>מה הצעד?<input name="title" required maxlength="200"><small>דבר אחד ברור, שאפשר לסמן עליו V. למשל: לכתוב חצי עמוד.</small></label>
+<label>לאיזה חלום?<select name="dream_id" required></select></label>
+<div class="two"><label>גודל<select name="size"><option value="small">קטן</option><option value="medium">בינוני</option><option value="big">גדול</option></select></label>
+<label>מתי<select name="horizon"><option value="day">היום</option><option value="week">השבוע</option><option value="month">החודש</option></select></label></div>
+<label class="chk"><input type="checkbox" name="repeat">חוזר בכל פעם מחדש</label><label class="chk"><input type="checkbox" name="tiny">צעד זעיר, רק ליום קשה</label>
+<label>למה זה חשוב<textarea name="why" maxlength="600"></textarea><small>משפט ממך מתחת לצעד. אפשר להשאיר ריק.</small></label>
+<label>מה לשאול אותה אחרי V<input name="ask" maxlength="200"><small>למשל: איזו כתובת בחרת? אם ריק, נשאל: מה בדיוק עשית?</small></label>
+<label>דוגמה לתשובה<textarea name="example" maxlength="400"></textarea><small>עוזרת לה לכתוב תשובה שתוכל לעבוד איתה.</small></label>
+<label>מה היא רואה אחרי V<input name="cheer" maxlength="200"><small>למשל: אלופה שלי.</small></label>
+<div class="acts"><button class="go" id="save" type="submit">לשמור</button><button class="link" type="button" id="cancel">ביטול</button></div></form></dialog>
+<div id="msg" role="status" hidden></div>
+<script src="zer.js"></script>
+<script>
+const API='https://ntpuwrinqpvjusgzuvet.supabase.co/rest/v1/rpc/',PUB='sb_publishable_AMJ6_cIptJnOWLu88b0RrQ_ZI8bIA1j';
+const $=i=>document.getElementById(i),H=new URLSearchParams(location.hash.slice(1));let KEY=H.get('k');
+try{if(KEY)localStorage.setItem('way-ari-key',KEY);else KEY=localStorage.getItem('way-ari-key');if(H.get('k')&&!/iphone|ipad|ipod/i.test(navigator.userAgent)&&localStorage.getItem('way-ari-key')===KEY)history.replaceState(null,'',location.pathname)}catch{}
+async function rpc(f,b={}){const r=await fetch(API+f,{method:'POST',headers:{apikey:PUB,'content-type':'application/json'},body:JSON.stringify({p_key:KEY,...b})});const t=await r.text();if(!r.ok){const e=new Error(t);e.denied=t.includes('no access');throw e}return t?JSON.parse(t):null}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(c,x,fn)=>{const b=el('button',c,x);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch{say('לא נשמר. בדוק את החיבור ונסה שוב.')}b.disabled=false};return b};
+function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,4500)}
+const WH={day:'היום',week:'השבוע',month:'החודש'},SZ={small:'קטן',medium:'בינוני',big:'גדול'},RP={day:'כל יום',week:'כל שבוע',month:'כל חודש'};
+let D,edit=null;const dream=i=>D.dreams.find(d=>d.id===i)?.title||'';
+const when=t=>new Date(t).toLocaleString('he-IL',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'});
+const info=s=>[dream(s.dream_id),SZ[s.size],s.repeat?RP[s.horizon]:WH[s.horizon],s.tiny?'ליום קשה':''].filter(Boolean).join(', ');
+const setS=async(s,status,ok)=>{await rpc('ari_step_save',{p:{...s,status}});await load();say(ok)};
+function card(s,draft){const d=el('div',draft?'draft':'item');d.append(el('h3','',s.title),el('p','meta',info(s)));if(s.why)d.append(el('p','',s.why));
+ if(!draft)d.append(el('p','meta',s.done?'בוצע':s.times?`בוצע ${s.times} פעמים`:'עוד לא סומן'));const a=el('div','acts');
+ if(draft)a.append(btn('go','לאשר ולשלוח לקורל',()=>setS(s,'live','הצעד אצל קורל')));a.append(btn('link','לערוך',async()=>form(s)),btn('link',draft?'לא מתאים':'להוריד מהרשימה',()=>setS(s,'archived',draft?'ההצעה ירדה':'הצעד ירד מהרשימה')));d.append(a);return d}
+function fill(id,nodes,empty){$(id).replaceChildren(...(nodes.length?nodes:[el('p','empty',empty)]))}
+const hm=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'});
+function entry(x,today){const d=el('div','item'+(x.seen?'':' new'));d.append(el('h3','',x.title),el('p','meta',dream(x.dream_id)+', '+(x.done_at?'סימנה V ':'כתבה, עוד בלי V, ')+(today?'ב-'+hm(x.at):when(x.at))));
+ if(x.body)d.append(el('p','said',x.body));else if(!x.feel)d.append(el('p','meta','עוד לא כתבה מה בדיוק עשתה.'));if(x.feel)d.append(el('span','feel '+x.feel,FEEL[x.feel]));
+ const a=el('div','acts');a.append(btn('link','להוסיף צעד המשך',async()=>form(null,x)));if(!x.seen)a.append(btn('link','קראתי',async()=>{await rpc('ari_seen',{p_step:x.step_id,p_period:x.period});await load()}));d.append(a);return d}
+function render(){
+ const td=D.log.filter(x=>x.day===D.today),old=D.log.filter(x=>x.day!==D.today),v=td.filter(x=>x.done_at);
+ $('tdT').textContent=!v.length?'היום של קורל':v.length===1?'קורל עשתה היום צעד אחד':`קורל עשתה היום ${v.length} צעדים`;
+ $('zer').replaceChildren(...(v.length?[zer(v.map(x=>({size:x.size,art:D.dreams.find(d=>d.id===x.dream_id)?.art})))]:[]));
+ fill('td',td.map(x=>entry(x,true)),'עוד אין סימון היום. כשהיא תסמן V, יופיע כאן פרח עם מה שהיא כתבה.');
+ $('old').hidden=!old.length;$('log').replaceChildren(...old.slice(0,40).map(x=>entry(x)));
+ fill('drafts',D.steps.filter(s=>s.status==='draft').map(s=>card(s,true)),'אין כרגע הצעות. אחרי שקורל תתקדם יגיעו חדשות.');
+ const m=D.dreams.find(d=>d.metric_target);$('metric').replaceChildren();if(m){const i=el('input','num');i.type='number';i.min=0;i.value=m.metric_now;i.setAttribute('aria-label',m.metric_label);const r=el('div','acts');r.style.alignItems='center';
+  r.append(i,el('span','',`מתוך ${m.metric_target}`),btn('go','לעדכן',async()=>{const n=parseInt(i.value,10);if(!(n>=0)){say('כתוב מספר, 0 או יותר.');return}await rpc('ari_metric',{p_dream:m.id,p_now:n});await load();say('השדה של קורל עודכן')}));$('metric').append(el('h2','',m.metric_label),r)}
+ $('live').replaceChildren();for(const h of ['day','week','month']){const l=D.steps.filter(s=>s.status==='live'&&s.horizon===h&&!s.tiny);if(l.length)$('live').append(el('h2','',WH[h]),...l.map(s=>card(s)))}
+ const t=D.steps.filter(s=>s.status==='live'&&s.tiny);if(t.length)$('live').append(el('h2','','ליום קשה'),...t.map(s=>card(s)));
+ if(!$('live').children.length)$('live').append(el('p','empty','אין צעדים פעילים. הוסף צעד או אשר הצעה.'));
+ const ok=D.verses.filter(v=>v.status==='live').length;$('vh').textContent=`${ok} מתוך ${D.verses.length} מאושרים`;$('all').hidden=ok===D.verses.length;
+ $('vlist').replaceChildren(...D.verses.map(v=>{const d=el('div','item'),t=el('textarea');t.value=v.words;t.setAttribute('aria-label','המילים שלך ל'+v.source);const a=el('div','acts'),sv=async(st,m)=>{await rpc('ari_verse_save',{p_id:v.id,p_words:t.value,p_status:st});await load();say(m)};
+  a.append(v.status==='live'?btn('link','לשמור שינוי',()=>sv('live','נשמר')):btn('go','לאשר',()=>sv('live','הפסוק אושר')));if(v.status==='live')a.append(btn('link','להחזיר לטיוטה',()=>sv('draft','הפסוק ירד')));
+  d.append(el('p','v',v.body),el('p','meta',v.source+(v.status==='live'?', מאושר':', טיוטה')),t,a);return d}))}
+function form(s,after){edit=s;const f=$('f');f.reset();$('dT').textContent=s?'לערוך צעד':after?'צעד המשך':'צעד חדש';$('ctx').hidden=!after;if(after)$('ctx').textContent=['אחרי: '+after.title,after.body,FEEL[after.feel]].filter(Boolean).join('\n');f.dream_id.replaceChildren(...D.dreams.map(d=>new Option(d.title,d.id)));
+ if(after)f.dream_id.value=after.dream_id;if(s)for(const k of ['title','dream_id','size','horizon','why','ask','example','cheer'])f[k].value=s[k];if(s){f.repeat.checked=s.repeat;f.tiny.checked=s.tiny}$('dlg').showModal()}
+$('f').onsubmit=async e=>{e.preventDefault();const f=e.target,p={id:edit?.id||'',status:edit?.status||'live',repeat:f.repeat.checked,tiny:f.tiny.checked};for(const k of ['title','dream_id','size','horizon','why','ask','example','cheer'])p[k]=f[k].value;
+ if(!p.title.trim()){say('כתוב מה הצעד.');return}$('save').disabled=true;try{await rpc('ari_step_save',{p});$('dlg').close();await load();say('נשמר')}catch{$('dlg').close();$('dlg').showModal();say('לא נשמר. נסה שוב.')}$('save').disabled=false};
+$('cancel').onclick=()=>$('dlg').close();$('add').onclick=()=>form(null);
+$('all').onclick=async()=>{const l=D.verses.filter(v=>v.status!=='live');if(!confirm(`לאשר ${l.length} פסוקים עם המילים כמו שהן?`))return;$('all').disabled=true;try{for(const v of l)await rpc('ari_verse_save',{p_id:v.id,p_words:v.words,p_status:'live'});say('כולם אושרו')}catch{say('חלק לא נשמרו. נסה שוב.')}$('all').disabled=false;load()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['now','steps','verses'].forEach(i=>$(i).hidden=i!==b.dataset.t);scrollTo(0,0)});
+async function load(){try{D=await rpc('ari_home');$('gate').hidden=true;$('app').hidden=false;$('view').href='./index.html#v='+KEY;render()}catch(e){if(!D||e.denied){$('gate').hidden=false;$('app').hidden=true;if(!e.denied){$('gT').textContent='אין חיבור כרגע';$('gP').textContent='בדוק את האינטרנט ורענן.'}}}}
+if(!/iphone|ipad|ipod/i.test(navigator.userAgent)){const l=el('link');l.rel='manifest';l.href='manifest-ari.webmanifest';document.head.append(l)}
+if(KEY)load();else $('gate').hidden=false;
+</script></body></html>
