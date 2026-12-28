@@ -161,9 +161,14 @@ function room(){const d=dream(roomId);if(!d)return go('dreams');const w=where(d)
   $('v-room').replaceChildren(el('div','top',art(d.art,false,'hero tall'),bk),el('div','in up',L))}
 
 // מארי
-function ari(){const L=[el('h1','','מארי')],w=data.week;if(data.voice)L.push(playBtn(data.voice,'ארי הקליט לך'));
-  const [l0,...ls]=data.letters;if(l0)L.push(el('article','letter',ico('ari'),el('h2','',l0.title||'מכתב בשבילך'),el('p','',l0.body),el('b','','ארי')));if(ls.length)L.push(...ls.map(l=>el('details','old',el('summary','',l.title||'מכתב',el('small','',heDay(l.at.slice(0,10),{day:'numeric',month:'long'}))),el('p','',l.body))));
-  if(data.replies.length)L.push(el('h2','h','ארי ענה לך'),el('ul','past',data.replies.slice(0,5).map(r=>el('li','',el('small','',r.title),el('p','words',r.reply)))));
+// כמה דברים חדשים מארי מחכים. יורד כשקורל פותחת את "מארי".
+const fromAri=()=>[...(data.voices||[]),...data.letters,...data.replies],freshOf=()=>fromAri().filter(x=>x.new&&!opened.has(x.at));const opened=new Set();
+function badge(){const b=document.querySelector('nav [data-v=ari]'),n=freshOf().length;b.querySelector('.num')?.remove();if(n){b.append(el('span','num',n>99?'99':String(n)));b.setAttribute('aria-label',n===1?'מארי, דבר חדש אחד':`מארי, ${n} דברים חדשים`)}else b.removeAttribute('aria-label')}
+function sawAri(){if(PREVIEW||document.hidden)return;const f=freshOf();if(!f.length)return;f.forEach(x=>opened.add(x.at));rpc('coral_ari_seen',{p_at:f.map(x=>x.at).sort().at(-1)}).catch(()=>f.forEach(x=>opened.delete(x.at)))}
+const isNew=x=>x.new?el('span','new','חדש'):'';
+function ari(){const L=[el('h1','','מארי')],w=data.week;for(const v of data.voices||[])L.push(el('div','sp',playBtn(v,'ארי הקליט לך'),isNew(v)));
+  const [l0,...ls]=data.letters;if(l0)L.push(el('article','letter',ico('ari'),isNew(l0),el('h2','',l0.title||'מכתב בשבילך'),el('p','',l0.body),el('b','','ארי')));if(ls.length)L.push(...ls.map(l=>el('details','old',el('summary','',l.title||'מכתב',isNew(l),el('small','',heDay(l.at.slice(0,10),{day:'numeric',month:'long'}))),el('p','',l.body))));
+  if(data.replies.length)L.push(el('h2','h','ארי ענה לך'),el('ul','past',data.replies.filter((r,i)=>i<5||r.new).map(r=>el('li','',isNew(r),el('small','',r.title),el('p','words',r.reply)))));
   if(!l0)L.push(el('article','letter',ico('ari'),el('h2','','בייב, את בפנים'),el('p','','הצעד הראשון שלך מחכה, ואני איתך.'),el('b','','ארי')));
   if(!data.saturday){const t=el('textarea','keep');t.id='weekT';t.maxLength=2000;t.value=t.dataset.was=w.answer;const lab=el('label','f',w.question,t);L.push(el('section','week',el('small','','שאלה אחת לשבוע'),lab,btn('לשמור',async()=>{const v=t.value.trim();if(!v&&!w.answer){t.focus();return}await rpc('coral_reflect',{p_body:v});t.dataset.was=t.value;await reload();say(v?'נשמר. תוכלי לקרוא את זה גם בעוד חודש.':'נמחק.')},'btn full'),el('small','c','ארי קורא גם את זה.')))}
   if(data.mirror.length)L.push(el('h2','h','מה השתנה בי'),el('ul','past',data.mirror.map(r=>el('li','',el('small','',heDay(r.week,{day:'numeric',month:'long'})+'. '+r.question),el('p','mine',r.body)))));
@@ -185,7 +190,7 @@ async function pushOn(m){if(await Notification.requestPermission()!=='granted'){
 
 // ציור המסך, בלי לאבד מה שכתבה באמצע
 const VIEWS={today,cal,dreams:dreamsView,room,texts,pics,ari};
-function draw(focus){const kept=[...document.querySelectorAll('.keep')].filter(t=>t.value!==t.dataset.was).map(t=>[t.id,t.value]);for(const v in VIEWS)$('v-'+v).hidden=v!==view;VIEWS[view]();for(const [i,v] of kept)if($(i))$(i).value=v;
+function draw(focus){const kept=[...document.querySelectorAll('.keep')].filter(t=>t.value!==t.dataset.was).map(t=>[t.id,t.value]);for(const v in VIEWS)$('v-'+v).hidden=v!==view;VIEWS[view]();if(view==='ari')sawAri();badge();for(const [i,v] of kept)if($(i))$(i).value=v;
   document.querySelectorAll('nav [data-v]').forEach(b=>{const on=b.dataset.v===(view==='room'||view==='texts'||view==='pics'?'dreams':view);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});const h=$('v-'+view).querySelector('h1');if(h)h.tabIndex=-1;if(focus){scrollTo(0,0);h?.focus({preventScroll:true})}}
 function go(v,id){history.pushState({v,id},'');show(v,id)}
 function show(v,id){view=v;roomId=id||null;goalOpen=false;sorting=false;find='';if(v==='texts')TX=null;if(v==='pics')delete PICS[id];cal.day=null;if(v==='cal')calDay=data.today;scrollTo(0,0);draw(1);if(v==='cal')cal.day=calMode==='day'?calDay:null}
