@@ -4,7 +4,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 if(H.get('k'))store.set('way-key',H.get('k'));
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 if(H.get('k')&&!IOS&&store.get('way-key')===H.get('k'))history.replaceState(null,'',location.pathname);
-const KEY=PREVIEW||H.get('k')||store.get('way-key'),READ=['coral_home','coral_texts','way_art','way_media'];
+const KEY=PREVIEW||H.get('k')||store.get('way-key'),READ=['coral_home','coral_texts','coral_pics','coral_pic','way_art','way_media'];
 async function rpc(f,b={}){if(PREVIEW&&!READ.includes(f)){const e=new Error('preview');e.preview=true;throw e}
   const r=await fetch(API+f,{method:'POST',headers:{apikey:PUB,'content-type':'application/json'},body:JSON.stringify({p_key:KEY,...b})});
   if(!r.ok){const t=await r.text(),e=new Error(t);e.denied=r.status===401||r.status===403||t.includes('no access');throw e}
@@ -82,7 +82,7 @@ function after(s){let feel=s.feel;const sh=share({text:s.note,ask:s.ask,eg:s.exa
     el('small','c','ה־V כבר נשמר. ארי שומע וקורא מה ששיתפת.'),btn('לבטל את ה־V',async()=>{await rpc('coral_check',{p_step:s.id,p_on:false});close();await reload()},'lnk')],()=>sh.dirty()||feel!==s.feel)}
 
 // הכפתור האמצעי
-function plus(){sheet([el('h1','','מה להוסיף?'),el('div','three big two',btn('משימה',async()=>task(),'','task'),btn('טקסט לספר',async()=>pickBook(),'','text')),el('div','three big',btn('רעיון',async()=>idea(),'','idea'),btn('ליומן',async()=>eventSheet({}),'','cal'),btn('הקלטה',async()=>idea(null,true),'','mic')),data.ideas.length?el('div','',el('p','q','הרעיונות שלי'),el('ul','l',data.ideas.map(ideaRow))):el('p','','רעיון שעולה לך באמצע היום נשמר כאן, ולא הולך לאיבוד.')])}
+function plus(){sheet([el('h1','','מה להוסיף?'),el('div','three big two',btn('משימה',async()=>task(),'','task'),btn('טקסט או שיר',async()=>pickBook(),'','text'),btn('תמונה',async()=>pickBook(b=>{try{pickPics(b)}catch(e){fail(e)}}),'','cam')),el('div','three big',btn('רעיון',async()=>idea(),'','idea'),btn('ליומן',async()=>eventSheet({}),'','cal'),btn('הקלטה',async()=>idea(null,true),'','mic')),data.ideas.length?el('div','',el('p','q','הרעיונות שלי'),el('ul','l',data.ideas.map(ideaRow))):el('p','','רעיון שעולה לך באמצע היום נשמר כאן, ולא הולך לאיבוד.')])}
 const ideaRow=i=>{const b=el('button','row',ico(dream(i.dream)?.art||'idea'),el('span','tx',el('b','',i.body||'הקלטה או תמונה'),el('small','',dream(i.dream)?.title||'עוד בלי חלום')));b.type='button';b.onclick=()=>idea(i);return el('li','',b)};
 function dreamPick(v,fn){const n=el('small','c0'),w=el('div','pick'),D=data.dreams.filter(d=>d.art);w.setAttribute('role','group');w.setAttribute('aria-label','לאיזה חלום?');const paint=()=>{n.textContent=v?'':'אפשר גם בלי לבחור';[...w.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(D[i].id===v)))};
   D.forEach(d=>{const b=el('button','',ico(d.art),el('span','',d.title));b.type='button';b.onclick=()=>{v=v===d.id?null:d.id;paint();fn(v)};w.append(b)});paint();return[w,n]}
@@ -150,7 +150,8 @@ function room(){const d=dream(roomId);if(!d)return go('dreams');const w=where(d)
   const L=[el('span','badge',ico(d.art)),el('h1','',d.title),el('p','goal',d.aim||d.sub)];if(w.n)L.push(bar(d));if(d.metric_now)L.push(el('small','',`${d.metric_now} ${d.metric_label}`));
   if(nx)L.push(el('div','now slim',el('small','','הצעד הבא'),el('h2','',nx.title),el('div','acts',btn('עשיתי',()=>did(nx),'btn'),pickBtn(nx)),nx.mine?btn('לערוך את המשימה',async()=>task(nx),'lnk'):bigBtn(nx)));
   else L.push(el('div','now slim',el('p','',data.saturday?'היום נחים. הצעדים יחכו לך במוצאי שבת.':d.wished?'אמרת שבא לך להתקדם כאן. אני מכין לך צעד.':'אין כאן צעד פתוח עכשיו.'),data.saturday||d.wished?'':btn('בא לי להתקדם כאן',async()=>{await rpc('coral_wish',{p_dream:d.id});await reload()},'btn full')));
-  if(BOOKS.includes(d.id)){const n=data.texts?.[d.id]||0,b=el('button','row txb',ico('text'),el('span','tx',el('b','','הטקסטים שלי'),el('small','',n?(n===1?'קטע אחד':n+' קטעים'):'להדביק, לאסוף ולהעתיק')),ico('next'));b.type='button';b.onclick=()=>go('texts',d.id);L.push(b)}
+  if(BOOKS.includes(d.id)){const n=data.texts?.[d.id]||0,m=data.pics?.[d.id]||0,sg=isSong(d.id),door=(i,t,x,v)=>{const b=el('button','row txb',ico(i),el('span','tx',el('b','',t),el('small','',x)),ico('next'));b.type='button';b.onclick=()=>go(v,d.id);return b};
+    L.push(door('text',sg?'כל השירים':'הטקסטים שלי',n?cntOf(d.id,n):sg?'חומרי גלם ושירים ערוכים':'להדביק, לאסוף ולהעתיק','texts'),door('cam','תמונות והשראה',m?(m===1?'תמונה אחת':m+' תמונות'):'מה שיצרת, ראית או קיבלת','pics'))}
   if(w.n)L.push(el('ol','st',d.stations.map((t,i)=>{const li=el('li',t.reached?'ok':i===w.at?'cur':'',el('i'),el('div','',el('b','',t.title),t.reached?el('small','','הגעת לכאן'):i===w.at?el('small','',t.claimed?'אמרת שהגעת. ארי רואה את זה.':'את כאן. '+(t.note||'')):t.note?el('small','',t.note):'',i===w.at?btn(t.claimed?'עוד לא, טעיתי':'הגעתי לתחנה הזאת',async()=>{const on=!t.claimed;await rpc('coral_claim',{p_station:t.id,p_on:on});await reload();if(on)say('כל הכבוד, קורל. אני מסתכל על זה.')},'lnk'):''));if(i===w.at)li.setAttribute('aria-current','step');return li})));
   const more=open.filter(s=>s!==nx);if(more.length)L.push(el('h2','h','עוד צעדים כאן'),el('ul','l',more.map(row)));
   L.push(btn('להוסיף משימה כאן',async()=>task(null,d.id),'lnk'));
@@ -183,11 +184,11 @@ async function pushOn(m){if(await Notification.requestPermission()!=='granted'){
   draw();say('הופעל. ההודעה הראשונה מחכה לך גם במסך "מארי".');fetch(BASE+'functions/v1/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'welcome',p_key:KEY})}).catch(()=>{})}
 
 // ציור המסך, בלי לאבד מה שכתבה באמצע
-const VIEWS={today,cal,dreams:dreamsView,room,texts,ari};
+const VIEWS={today,cal,dreams:dreamsView,room,texts,pics,ari};
 function draw(focus){const kept=[...document.querySelectorAll('.keep')].filter(t=>t.value!==t.dataset.was).map(t=>[t.id,t.value]);for(const v in VIEWS)$('v-'+v).hidden=v!==view;VIEWS[view]();for(const [i,v] of kept)if($(i))$(i).value=v;
-  document.querySelectorAll('nav [data-v]').forEach(b=>{const on=b.dataset.v===(view==='room'||view==='texts'?'dreams':view);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});const h=$('v-'+view).querySelector('h1');if(h)h.tabIndex=-1;if(focus){scrollTo(0,0);h?.focus({preventScroll:true})}}
+  document.querySelectorAll('nav [data-v]').forEach(b=>{const on=b.dataset.v===(view==='room'||view==='texts'||view==='pics'?'dreams':view);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});const h=$('v-'+view).querySelector('h1');if(h)h.tabIndex=-1;if(focus){scrollTo(0,0);h?.focus({preventScroll:true})}}
 function go(v,id){history.pushState({v,id},'');show(v,id)}
-function show(v,id){view=v;roomId=id||null;goalOpen=false;sorting=false;find='';if(v==='texts')TX=null;cal.day=null;if(v==='cal')calDay=data.today;scrollTo(0,0);draw(1);if(v==='cal')cal.day=calMode==='day'?calDay:null}
+function show(v,id){view=v;roomId=id||null;goalOpen=false;sorting=false;find='';if(v==='texts')TX=null;if(v==='pics')delete PICS[id];cal.day=null;if(v==='cal')calDay=data.today;scrollTo(0,0);draw(1);if(v==='cal')cal.day=calMode==='day'?calDay:null}
 addEventListener('popstate',e=>{if($('sheet').open)close();show(e.state?.v||'today',e.state?.id)});
 document.querySelectorAll('nav [data-v]').forEach(b=>{b.prepend(ico(b.dataset.v));b.onclick=()=>go(b.dataset.v)});$('plus').onclick=plus;
 async function reload(quiet){try{data=await rpc('coral_home')}catch(e){if(!quiet)throw e;return}draw()}
@@ -195,7 +196,7 @@ async function load(first){try{data=await rpc('coral_home');hard=store.get('way-
   catch(e){if(!e.denied&&!(e instanceof TypeError))console.error(e);if(first||e.denied){$('gate').hidden=false;$('app').hidden=true;$('gateT').textContent=e.denied?'הקישור הזה לא נפתח':'אין חיבור כרגע';$('gateP').textContent=e.denied?'הדביקי כאן את הקישור המלא שארי שלח לך.':'בדקי את האינטרנט ונסי שוב.';$('retry').hidden=!!e.denied;$('gateF').hidden=!e.denied}}}
 $('retry').onclick=()=>load(true);
 $('gateF').onsubmit=e=>{e.preventDefault();const k=$('gateI').value.match(/#k=([\w-]+)/)?.[1];if(!k){$('gateP').textContent='זה לא הקישור המלא. העתיקי אותו שוב מההודעה של ארי.';return}store.set('way-key',k);location.hash='k='+k;location.reload()};
-const writing=()=>$('sheet').open||[...document.querySelectorAll('.keep')].some(t=>t.value!==(t.dataset.was||'')),mine=document.querySelector('script[src^="app.js"]')?.getAttribute('src');
+const writing=()=>uploading||$('sheet').open||[...document.querySelectorAll('.keep')].some(t=>t.value!==(t.dataset.was||'')),mine=document.querySelector('script[src^="app.js"]')?.getAttribute('src');
 async function fresh(){try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),v=t.match(/app\.js\?[0-9a-f]+/)?.[0];if(v&&mine&&v!==mine&&!writing()&&store.get('way-ver')!==v){store.set('way-ver',v);location.reload();return true}}catch{}return false}
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!data||writing())return;if(!await fresh()&&!writing())load()});
 // באייפון בלי start_url, כדי שהאייקון יישמר עם הקישור האישי
